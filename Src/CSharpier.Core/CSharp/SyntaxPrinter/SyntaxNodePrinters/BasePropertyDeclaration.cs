@@ -9,6 +9,16 @@ internal static class BasePropertyDeclaration
 {
     public static Doc Print(BasePropertyDeclarationSyntax node, CSharpPrintingContext context)
     {
+        return Doc.Group(
+            AttributeLists.PrintMember(node, node.AttributeLists, context, PrintDeclaration)
+        );
+    }
+
+    private static Doc PrintDeclaration(
+        BasePropertyDeclarationSyntax node,
+        CSharpPrintingContext context
+    )
+    {
         EqualsValueClauseSyntax? initializer = null;
         ExplicitInterfaceSpecifierSyntax? explicitInterfaceSpecifierSyntax = null;
         Func<Doc>? identifier = null;
@@ -43,21 +53,18 @@ internal static class BasePropertyDeclaration
             semicolonToken = eventDeclarationSyntax.SemicolonToken;
         }
 
-        return Doc.Group(
-            Doc.Concat(
-                AttributeLists.Print(node, node.AttributeLists, context),
-                Modifiers.PrintSorted(node.Modifiers, context),
-                eventKeyword,
-                Node.Print(node.Type, context),
-                " ",
-                explicitInterfaceSpecifierSyntax != null
-                    ? ExplicitInterfaceSpecifier.Print(explicitInterfaceSpecifierSyntax, context)
-                    : Doc.Null,
-                identifier != null ? identifier() : Doc.Null,
-                Contents(node, expressionBody, context),
-                initializer != null ? EqualsValueClause.Print(initializer, context) : Doc.Null,
-                semicolonToken.HasValue ? Token.Print(semicolonToken.Value, context) : Doc.Null
-            )
+        return Doc.Concat(
+            Modifiers.PrintSorted(node.Modifiers, context),
+            eventKeyword,
+            Node.Print(node.Type, context),
+            " ",
+            explicitInterfaceSpecifierSyntax != null
+                ? ExplicitInterfaceSpecifier.Print(explicitInterfaceSpecifierSyntax, context)
+                : Doc.Null,
+            identifier != null ? identifier() : Doc.Null,
+            Contents(node, expressionBody, context),
+            initializer != null ? EqualsValueClause.Print(initializer, context) : Doc.Null,
+            semicolonToken.HasValue ? Token.Print(semicolonToken.Value, context) : Doc.Null
         );
     }
 

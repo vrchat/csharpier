@@ -1,0 +1,54 @@
+class Example
+{
+    [SerializeField] private int value = 1;
+
+    [field: SerializeField] public int Value { get; private set; }
+
+    [Obsolete, Custom(1)] public int Other => value;
+
+    [First]
+    [Second] private int multiple;
+
+    [Standalone]
+    private int staysSeparate;
+
+    [Standalone]
+    public int StaysSeparate { get; set; }
+
+    [InspectorName("A readable display name")]
+    private int thisFieldNameMakesTheWholeLineTooLongForTheConfiguredWidth;
+
+    [Custom(
+        "First long argument value",
+        "Second long argument value",
+        "Third long argument value that exceeds the width"
+    )]
+    private int withLongAttribute;
+
+    [Custom]
+    public int WithBody
+    {
+        get { return value; }
+    }
+
+    [Custom] // keep this comment with the attribute
+    private int withLineComment;
+
+    [Custom] /* keep this comment */
+    private int withBlockComment;
+
+    [Custom]
+#if DEBUG
+    private
+#endif
+    int withDirective;
+
+    [Custom]
+    public event Action Changed;
+
+    [Custom]
+    public int this[int index] => index;
+
+    [Custom]
+    public void Method() { }
+}

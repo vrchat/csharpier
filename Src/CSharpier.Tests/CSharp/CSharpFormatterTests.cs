@@ -37,6 +37,19 @@ internal sealed class CSharpFormatterTests
     }
 
     [Test]
+    public void Format_Should_Preserve_Inline_Field_Attribute_Within_Width()
+    {
+        const string code = "class Example\n{\n    [Custom] private int value;\n}\n";
+        var options = new CodeFormatterOptions { Width = 31 };
+        CSharpFormatter.Format(code, options).Code.Should().Be(code);
+
+        options = new CodeFormatterOptions { Width = 30 };
+        var wrapped = CSharpFormatter.Format(code, options).Code;
+        wrapped.Should().Be("class Example\n{\n    [Custom]\n    private int value;\n}\n");
+        CSharpFormatter.Format(wrapped, options).Code.Should().Be(wrapped);
+    }
+
+    [Test]
     public void Format_Should_Measure_Regular_Characters()
     {
         var code = """
