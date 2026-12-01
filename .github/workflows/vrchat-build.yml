@@ -1,0 +1,80 @@
+name: Build VRChat CSharpier
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'vrchat/csharpier'
+    strategy:
+      matrix:
+        include:
+          - rid: win-x64
+            runner: windows-latest
+          - rid: linux-x64
+            runner: ubuntu-24.04
+          - rid: osx-x64
+            runner: macos-15-intel
+          - rid: osx-arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          dotnet-version: 8.0.x
+      - name: Publish without runtime or debug symbols
+        run: >-
+          dotnet publish Src/CSharpier.Cli/CSharpier.Cli.csproj
+          -c Release -f net8.0 -r ${{ matrix.rid }} --self-contained false
+          -p:VRChatBuild=true -p:PublishSingleFile=true
+          -p:DebugType=None -p:DebugSymbols=false
+          -o publish
+      - name: Check the executable on .NET 8
+        shell: pwsh
+        env:
+          DOTNET_ROLL_FORWARD: LatestPatch
+        run: |
+          $files = @(Get-ChildItem publish -Force)
+          if ($files.Count -ne 1 -or $files[0].PSIsContainer) {
+            throw 'Expected exactly one published executable.'
+          }
+          $exe = $files[0].FullName
+          $fixture = 'Src/CSharpier.Tests/FormattingTests/TestFiles/cs/InlineMemberAttributes'
+          $actual = (Get-Content -Raw "$fixture.test" | & $exe format) -join "`n"
+          $expected = (Get-Content "$fixture.expected.test") -join "`n"
+          if ($LASTEXITCODE -ne 0 -or $actual -cne $expected) {
+            throw 'Published executable did not match the inline attribute snapshot.'
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.rid }}
+          path: publish/
+          if-no-files-found: error
+          retention-days: 1
+
+  archive:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          path: bundle
+      - name: Create a single ZIP with executable permissions
+        working-directory: bundle
+        run: |
+          cp ../LICENSE .
+          chmod +x linux-*/CSharpier osx-*/CSharpier
+          zip -9 -r ../csharpier-vrchat-net8.zip .
+      - uses: actions/upload-artifact@v7
+        with:
+          path: csharpier-vrchat-net8.zip
+          archive: false
+          if-no-files-found: error
