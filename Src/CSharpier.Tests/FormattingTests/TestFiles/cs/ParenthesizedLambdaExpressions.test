@@ -5,6 +5,7 @@ public class ClassName
         null,
         (Action)(() => { })
     );
+
     private static readonly Action _callbackCompleted = () => { };
 
     public void MethodName()

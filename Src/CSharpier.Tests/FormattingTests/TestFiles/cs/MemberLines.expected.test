@@ -73,7 +73,6 @@ public class ClassRules
 
     /// <summary> comments force a line </summary> ///
     private string FieldWithComment;
-
     [AttributesForceALine]
     private string FieldWithAttribute;
 
@@ -82,7 +81,6 @@ public class ClassRules
 
     // comments force a line
     private string PropertyWithComment;
-
     [AttributesForceALine]
     private string PropertyWithAttribute;
 

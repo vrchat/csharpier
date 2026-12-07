@@ -8,7 +8,6 @@ class Example
 
     [First]
     [Second] private int multiple;
-
     [Standalone]
     private int staysSeparate;
 
@@ -17,7 +16,6 @@ class Example
 
     [InspectorName("A readable display name")]
     private int thisFieldNameMakesTheWholeLineTooLongForTheConfiguredWidth;
-
     [Custom(
         "First long argument value",
         "Second long argument value",
@@ -33,7 +31,6 @@ class Example
 
     [Custom] // keep this comment with the attribute
     private int withLineComment;
-
     [Custom] /* keep this comment */
     private int withBlockComment;
 

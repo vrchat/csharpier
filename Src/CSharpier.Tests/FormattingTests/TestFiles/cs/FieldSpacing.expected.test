@@ -1,0 +1,27 @@
+class FieldSpacing
+{
+    [SerializeField] private int first;
+    [SerializeField] private const int second = 2;
+    [Other]
+    private int third;
+
+    [Other] private int fourth;
+
+    // Keep the comment separate.
+    [Other] private int fifth;
+
+    public int differentAccess;
+    [Other] public int sameAccess;
+
+    protected internal int combinedAccess;
+    [Other] protected internal int sameCombinedAccess;
+
+    private protected int differentCombinedAccess;
+
+    int implicitAccess;
+    [Other] int sameImplicitAccess;
+
+    [Other] public int Property { get; set; }
+
+    [Other] public int OtherProperty { get; set; }
+}

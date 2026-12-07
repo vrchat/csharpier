@@ -202,7 +202,14 @@ internal static class MembersWithForcedLines
 
             if (!addBlankLine)
             {
-                addBlankLine = member.AttributeLists.Any() || triviaContainsCommentOrNewLine;
+                addBlankLine =
+                    triviaContainsCommentOrNewLine
+                    || (
+                        member is FieldDeclarationSyntax field
+                        && members[memberIndex - 1] is FieldDeclarationSyntax previousField
+                            ? GetAccessModifiers(field) != GetAccessModifiers(previousField)
+                            : member.AttributeLists.Any()
+                    );
             }
 
             if (printExtraNewLines)
@@ -257,5 +264,23 @@ internal static class MembersWithForcedLines
         }
 
         return result;
+    }
+
+    private static int GetAccessModifiers(FieldDeclarationSyntax field)
+    {
+        var access = 0;
+        foreach (var modifier in field.Modifiers)
+        {
+            access |= modifier.RawSyntaxKind() switch
+            {
+                SyntaxKind.PublicKeyword => 1,
+                SyntaxKind.PrivateKeyword => 2,
+                SyntaxKind.ProtectedKeyword => 4,
+                SyntaxKind.InternalKeyword => 8,
+                _ => 0,
+            };
+        }
+
+        return access;
     }
 }
